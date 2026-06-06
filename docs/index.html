@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeshLens Documentation</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #161b26;
+    --bg3: #1c2333;
+    --accent: #ff6b35;
+    --accent2: #ff8f60;
+    --text: #e2e4e9;
+    --text2: #8b95a5;
+    --text3: #5a6477;
+    --border: #252d3d;
+    --green: #2ecc71;
+    --blue: #3498db;
+    --purple: #9b59b6;
+    --code-bg: #1a1f2e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; width: 260px; height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 0;
+    z-index: 100;
+  }
+  nav .nav-logo {
+    font-size: 20px; font-weight: 700; color: var(--accent);
+    padding: 0 24px 20px; display: block;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  nav .nav-section {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--text3);
+    padding: 12px 24px 6px;
+  }
+  nav a {
+    display: block; padding: 6px 24px 6px 32px;
+    color: var(--text2); text-decoration: none;
+    font-size: 13px; transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  nav a:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  nav a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(255,107,53,0.06); }
+
+  /* ===== MAIN ===== */
+  main {
+    margin-left: 260px;
+    max-width: 900px;
+    padding: 48px 48px 120px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    padding: 40px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .hero h1 {
+    font-size: 42px; font-weight: 800; line-height: 1.15;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .hero p { font-size: 18px; color: var(--text2); max-width: 600px; }
+  .hero .badges { display: flex; gap: 8px; margin-top: 20px; }
+  .hero .badge {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); color: var(--text2);
+  }
+  .hero .badge.py { border-color: #306998; color: #4B8BBE; }
+  .hero .badge.js { border-color: #f0db4f; color: #f0db4f; }
+  .hero .badge.gl { border-color: #5c9e31; color: #5c9e31; }
+
+  /* ===== SECTIONS ===== */
+  section { margin-bottom: 56px; }
+  h2 {
+    font-size: 26px; font-weight: 700; margin-bottom: 20px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 18px; font-weight: 600; margin: 28px 0 12px;
+    color: var(--accent2);
+  }
+  h4 {
+    font-size: 15px; font-weight: 600; margin: 20px 0 8px;
+    color: var(--text);
+  }
+  p { margin-bottom: 14px; color: var(--text2); }
+  strong { color: var(--text); }
+  ul, ol { margin: 10px 0 14px 24px; color: var(--text2); }
+  li { margin-bottom: 6px; }
+  li code { color: var(--accent); }
+
+  /* ===== CODE ===== */
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 13px; background: var(--code-bg);
+    padding: 2px 7px; border-radius: 4px;
+    color: var(--accent2);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    margin: 12px 0 20px;
+    line-height: 1.6;
+  }
+  pre code {
+    background: none; padding: 0;
+    color: var(--text); font-size: 13px;
+  }
+  .kw { color: #c678dd; }
+  .fn { color: #61afef; }
+  .str { color: #98c379; }
+  .cm { color: #5c6370; font-style: italic; }
+  .num { color: #d19a66; }
+
+  /* ===== TABLES ===== */
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 13px;
+  }
+  th {
+    text-align: left; padding: 10px 14px;
+    background: var(--bg3);
+    color: var(--text); font-weight: 600;
+    border: 1px solid var(--border);
+    font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ===== CARDS ===== */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 16px 0 20px; }
+  .card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 18px;
+  }
+  .card h4 { margin: 0 0 6px; color: var(--accent); font-size: 14px; }
+  .card p { margin: 0; font-size: 13px; color: var(--text2); }
+
+  /* ===== CALLOUTS ===== */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: rgba(255,107,53,0.06);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 13px; color: var(--text2);
+  }
+  .callout.info { border-left-color: var(--blue); background: rgba(52,152,219,0.06); }
+  .callout.success { border-left-color: var(--green); background: rgba(46,204,113,0.06); }
+  .callout strong { display: block; margin-bottom: 4px; color: var(--text); }
+
+  /* ===== FLOW DIAGRAM ===== */
+  .flow {
+    display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap; margin: 16px 0 24px;
+  }
+  .flow-step {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 18px;
+    font-size: 13px; font-weight: 500; color: var(--text);
+    text-align: center;
+  }
+  .flow-arrow { color: var(--accent); font-size: 18px; font-weight: 700; }
+
+  /* ===== KEYBOARD ===== */
+  kbd {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    background: var(--bg3); border: 1px solid var(--border);
+    font-family: monospace; font-size: 12px; color: var(--text);
+    box-shadow: 0 1px 0 var(--border);
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 800px) {
+    nav { display: none; }
+    main { margin-left: 0; padding: 24px 20px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =============== NAVIGATION =============== -->
+<nav>
+  <span class="nav-logo">&#9670; MeshLens</span>
+
+  <div class="nav-section">Getting Started</div>
+  <a href="#overview">Overview</a>
+  <a href="#installation">Installation</a>
+  <a href="#quickstart">Quick Start</a>
+
+  <div class="nav-section">Data</div>
+  <a href="#data-format">Data Format</a>
+  <a href="#label-types">Label Types</a>
+  <a href="#derived-labels">Derived Labels</a>
+
+  <div class="nav-section">Web UI</div>
+  <a href="#gallery">Gallery View</a>
+  <a href="#detail">Detail Viewer</a>
+  <a href="#viz-modes">Visualization Modes</a>
+  <a href="#overlays">Overlay Toggles</a>
+  <a href="#statistics">Statistics Dashboard</a>
+  <a href="#keyboard">Keyboard Shortcuts</a>
+
+  <div class="nav-section">Python API</div>
+  <a href="#api-dataset">Dataset</a>
+  <a href="#api-sample">Sample</a>
+  <a href="#api-labelfield">LabelField</a>
+  <a href="#api-launch">launch_app</a>
+
+  <div class="nav-section">REST API</div>
+  <a href="#rest-api">Endpoints</a>
+
+  <div class="nav-section">Reference</div>
+  <a href="#architecture">Architecture</a>
+  <a href="#algorithms">Algorithms</a>
+  <a href="#tech-stack">Technology Stack</a>
+</nav>
+
+<!-- =============== MAIN CONTENT =============== -->
+<main>
+
+<!-- HERO -->
+<div class="hero" id="overview">
+  <h1>MeshLens</h1>
+  <p>An interactive 3D mesh visualization platform for inspecting, comparing, and evaluating labeled meshes &mdash; inspired by <a href="https://docs.voxel51.com/" style="color:var(--accent)">FiftyOne</a>.</p>
+  <div class="badges">
+    <span class="badge py">Python 3</span>
+    <span class="badge js">Three.js</span>
+    <span class="badge gl">WebGL</span>
+    <span class="badge">Flask</span>
+    <span class="badge">NumPy</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section>
+  <h2>Features at a Glance</h2>
+  <div class="card-grid">
+    <div class="card"><h4>Gallery View</h4><p>Grid of 3D mesh thumbnails with label-colored previews</p></div>
+    <div class="card"><h4>Interactive 3D Viewer</h4><p>Orbit controls &mdash; rotate, zoom, and pan with your mouse</p></div>
+    <div class="card"><h4>GT vs Prediction</h4><p>Side-by-side comparison with synchronized cameras</p></div>
+    <div class="card"><h4>Vertex &amp; Face Coloring</h4><p>Switch between per-vertex smooth coloring and per-face flat coloring</p></div>
+    <div class="card"><h4>Edge &amp; Boundary Overlays</h4><p>Colored edges and white boundary lines at label transitions</p></div>
+    <div class="card"><h4>Wireframe Overlay</h4><p>Semi-transparent wireframe showing mesh triangulation</p></div>
+    <div class="card"><h4>Statistics Dashboard</h4><p>Dataset-wide vertex/face/accuracy stats and class distributions</p></div>
+    <div class="card"><h4>Mesh Topology Info</h4><p>Vertices, faces, edges, boundary edges, Euler characteristic, genus</p></div>
+  </div>
+</section>
+
+<!-- INSTALLATION -->
+<section id="installation">
+  <h2>Installation</h2>
+  <p><strong>Requirements:</strong> Python 3.8 or later.</p>
+  <pre><code><span class="cm"># Install dependencies</span>
+pip install -r requirements.txt</code></pre>
+  <p>The only dependencies are <code>flask</code> and <code>numpy</code>. No GPU required &mdash; all 3D rendering happens in the browser via WebGL.</p>
+</section>
+
+<!-- QUICK START -->
+<section id="quickstart">
+  <h2>Quick Start</h2>
+
+  <h3>Command Line</h3>
+  <pre><code><span class="cm"># Load 10 meshes from a directory</span>
+python3 run.py --data /path/to/meshes --max <span class="num">10</span>
+
+<span class="cm"># Load all meshes with predictions</span>
+python3 run.py --data /path/to/meshes --pred-dir /path/to/preds --max <span class="num">0</span>
+
+<span class="cm"># Custom dataset name and port</span>
+python3 run.py --data /path/to/meshes --name <span class="str">"My Dataset"</span> --port <span class="num">8080</span></code></pre>
+
+  <p>Then open <strong>http://localhost:5151</strong> in your browser.</p>
+
+  <h3>Python API</h3>
+  <pre><code><span class="kw">from</span> meshlens <span class="kw">import</span> Dataset, launch_app
+
+<span class="cm"># Create and populate a dataset</span>
+ds = Dataset(name=<span class="str">"Dental Arcs"</span>)
+ds.load_from_directory(
+    mesh_dir=<span class="str">"/path/to/meshes"</span>,
+    mesh_ext=<span class="str">".obj"</span>,
+    label_ext=<span class="str">".json"</span>,
+    role=<span class="str">"ground_truth"</span>,
+    max_samples=<span class="num">20</span>,
+)
+
+<span class="cm"># Optionally add prediction labels</span>
+ds.add_predictions_from_directory(<span class="str">"/path/to/predictions"</span>)
+
+<span class="cm"># Launch the web app</span>
+launch_app(ds, port=<span class="num">5151</span>)</code></pre>
+</section>
+
+<!-- DATA FORMAT -->
+<section id="data-format">
+  <h2>Data Format</h2>
+
+  <h3>Mesh Files</h3>
+  <p>Wavefront OBJ format (<code>.obj</code>) with vertices and triangular faces:</p>
+  <pre><code>v  -12.170  -16.655  -97.242
+v   -6.160  -17.292  -97.176
+v   -9.033  -11.885  -86.773
+f  1 2 3
+f  2 3 4</code></pre>
+
+  <h3 id="label-types">Label Files</h3>
+  <p>JSON sidecar files with the <strong>same filename stem</strong> as the mesh. Three label types are supported:</p>
+  <table>
+    <tr><th>Type</th><th>JSON Key</th><th>Array Length</th><th>Example</th></tr>
+    <tr><td>Vertex labels</td><td><code>vertex_labels</code></td><td># vertices</td><td><code>{"vertex_labels": [0, 31, 31, ...]}</code></td></tr>
+    <tr><td>Face labels</td><td><code>face_labels</code></td><td># faces</td><td><code>{"face_labels": [0, 31, 42, ...]}</code></td></tr>
+    <tr><td>Edge labels</td><td><code>edge_labels</code></td><td># edges</td><td><code>{"edge_labels": [0, -1, 31, ...]}</code></td></tr>
+  </table>
+  <p>The label type is <strong>auto-detected</strong> from the JSON key.</p>
+
+  <h3>File Pairing</h3>
+  <p>Mesh and label files are matched by filename stem:</p>
+  <pre><code>meshes/
+  patient1_lower.obj   &harr;  patient1_lower.json
+  patient2_lower.obj   &harr;  patient2_lower.json</code></pre>
+</section>
+
+<!-- DERIVED LABELS -->
+<section id="derived-labels">
+  <h2>Derived Labels</h2>
+  <p>When <strong>vertex labels</strong> are provided, MeshLens automatically computes face and edge labels:</p>
+
+  <div class="flow">
+    <div class="flow-step">Vertex Labels</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">Face Labels<br><small style="color:var(--text3)">majority vote</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">Edge Labels<br><small style="color:var(--text3)">endpoint match</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">Boundary Edges<br><small style="color:var(--text3)">where label &ne; label</small></div>
+  </div>
+
+  <h4>Face Label Algorithm</h4>
+  <p>For each triangular face with vertex labels (La, Lb, Lc):</p>
+  <ul>
+    <li>If <strong>La == Lb</strong> or <strong>La == Lc</strong> &rarr; face label = La</li>
+    <li>Else if <strong>Lb == Lc</strong> &rarr; face label = Lb</li>
+    <li>Else (all different) &rarr; face label = La</li>
+  </ul>
+
+  <h4>Edge Label Algorithm</h4>
+  <p>For each edge connecting vertices with labels (La, Lb):</p>
+  <ul>
+    <li>If <strong>La == Lb</strong> &rarr; edge label = La (interior edge)</li>
+    <li>Else &rarr; edge label = -1 (boundary edge)</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Why boundary edges matter</strong>
+    Boundary edges highlight exactly where one labeled region transitions to another.
+    This is invaluable for evaluating segmentation quality &mdash; jagged boundaries
+    indicate noisy predictions, while smooth boundaries suggest clean segmentation.
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <h2>Gallery View</h2>
+  <p>The gallery displays all samples as a grid of 3D thumbnails. Each card shows:</p>
+  <ul>
+    <li><strong>3D preview</strong> &mdash; color-coded mesh rendered from a shared WebGL context</li>
+    <li><strong>Sample name</strong> with vertex and face counts</li>
+    <li><strong>GT / PRED badges</strong> indicating which label sets are available</li>
+  </ul>
+  <p>Click any card to open it in the detail viewer. Use the <strong>search bar</strong> to filter by name and the <strong>sort dropdown</strong> to order by name, vertices, or faces.</p>
+</section>
+
+<!-- DETAIL -->
+<section id="detail">
+  <h2>Detail Viewer</h2>
+  <p>The detail view is divided into three areas:</p>
+  <table>
+    <tr><th>Area</th><th>Location</th><th>Contents</th></tr>
+    <tr><td>3D Viewer</td><td>Center</td><td>Interactive mesh with orbit controls (drag = rotate, scroll = zoom, right-drag = pan)</td></tr>
+    <tr><td>Info Panel</td><td>Right sidebar</td><td>Mesh topology, label legend, accuracy, class distribution</td></tr>
+    <tr><td>Viz Toolbar</td><td>Bottom overlay</td><td>Color-by mode and overlay toggle buttons</td></tr>
+  </table>
+
+  <h3>Label Source Buttons (top bar)</h3>
+  <table>
+    <tr><th>Button</th><th>Description</th></tr>
+    <tr><td><strong>Ground Truth</strong></td><td>Display ground-truth labels</td></tr>
+    <tr><td><strong>Prediction</strong></td><td>Display prediction labels</td></tr>
+    <tr><td><strong>Compare</strong></td><td>Side-by-side GT vs Prediction with synced cameras</td></tr>
+    <tr><td><strong>Plain</strong></td><td>Raw mesh without label coloring</td></tr>
+  </table>
+
+  <h3>Mesh Info Panel</h3>
+  <p>The right panel shows detailed mesh topology:</p>
+  <table>
+    <tr><th>Field</th><th>Description</th></tr>
+    <tr><td>Vertices</td><td>Number of mesh vertices</td></tr>
+    <tr><td>Faces</td><td>Number of triangular faces</td></tr>
+    <tr><td>Edges</td><td>Number of unique edges</td></tr>
+    <tr><td>Boundary Edges</td><td>Edges where the label changes between endpoints</td></tr>
+    <tr><td>Euler (V-E+F)</td><td>Euler characteristic of the mesh</td></tr>
+    <tr><td>Genus</td><td>Topological genus &mdash; number of &ldquo;handles&rdquo;</td></tr>
+    <tr><td>GT / Pred Labels</td><td>Label type (vertex_labels, face_labels, or None)</td></tr>
+    <tr><td>Coloring</td><td>Current visualization mode (vertex or face)</td></tr>
+  </table>
+</section>
+
+<!-- VIZ MODES -->
+<section id="viz-modes">
+  <h2>Visualization Modes</h2>
+  <p>The toolbar at the bottom of the 3D viewer provides two <strong>Color-by</strong> options:</p>
+
+  <table>
+    <tr><th>Mode</th><th>How It Works</th><th>Best For</th></tr>
+    <tr>
+      <td><strong>Vertices</strong></td>
+      <td>Each vertex gets its label color; colors interpolate smoothly across faces</td>
+      <td>Seeing per-vertex detail and smooth transitions</td>
+    </tr>
+    <tr>
+      <td><strong>Faces</strong></td>
+      <td>Each face gets a single uniform color via majority-vote of its 3 vertex labels</td>
+      <td>Seeing sharp region boundaries and face-level segmentation</td>
+    </tr>
+  </table>
+
+  <div class="callout success">
+    <strong>Tip</strong>
+    Face coloring produces sharper, region-based coloring that makes it easier to
+    spot small mislabeled areas compared to the smoother vertex coloring.
+  </div>
+</section>
+
+<!-- OVERLAYS -->
+<section id="overlays">
+  <h2>Overlay Toggles</h2>
+  <p>Three overlays can be toggled independently (and combined):</p>
+
+  <table>
+    <tr><th>Overlay</th><th>Appearance</th><th>Purpose</th></tr>
+    <tr>
+      <td><strong>Wireframe</strong></td>
+      <td>Semi-transparent blue lines</td>
+      <td>Inspect mesh triangulation density and quality</td>
+    </tr>
+    <tr>
+      <td><strong>Edges</strong></td>
+      <td>Colored lines matching edge labels</td>
+      <td>Visualize edge-level labeling derived from vertex labels</td>
+    </tr>
+    <tr>
+      <td><strong>Boundaries</strong></td>
+      <td>White lines at label transitions</td>
+      <td>Evaluate segmentation quality &mdash; see where regions meet</td>
+    </tr>
+  </table>
+
+  <div class="callout">
+    <strong>Combining overlays</strong>
+    Try enabling <strong>Boundaries</strong> on a <strong>Plain</strong> mesh to see
+    only the label-transition edges without the distraction of colored faces.
+  </div>
+</section>
+
+<!-- STATISTICS -->
+<section id="statistics">
+  <h2>Statistics Dashboard</h2>
+  <p>The Statistics tab shows dataset-level aggregations:</p>
+  <ul>
+    <li><strong>Dataset Overview</strong> &mdash; total samples, GT class count, prediction class count</li>
+    <li><strong>Vertex Statistics</strong> &mdash; min, max, mean vertex count</li>
+    <li><strong>Face Statistics</strong> &mdash; min, max, mean face count</li>
+    <li><strong>Model Accuracy</strong> (when predictions present) &mdash; mean, min, max accuracy</li>
+    <li><strong>GT Class Distribution</strong> &mdash; colored bar chart across all samples</li>
+  </ul>
+</section>
+
+<!-- KEYBOARD -->
+<section id="keyboard">
+  <h2>Keyboard Shortcuts</h2>
+  <table>
+    <tr><th>Key</th><th>Action</th><th>Context</th></tr>
+    <tr><td><kbd>&rarr;</kbd> / <kbd>&darr;</kbd></td><td>Next sample</td><td>Detail view</td></tr>
+    <tr><td><kbd>&larr;</kbd> / <kbd>&uarr;</kbd></td><td>Previous sample</td><td>Detail view</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Back to gallery</td><td>Detail view</td></tr>
+  </table>
+</section>
+
+<!-- PYTHON API: Dataset -->
+<section id="api-dataset">
+  <h2>Python API: Dataset</h2>
+  <p>The <code>Dataset</code> class is the top-level container for samples.</p>
+
+  <pre><code><span class="kw">from</span> meshlens <span class="kw">import</span> Dataset
+
+ds = Dataset(name=<span class="str">"My Dataset"</span>)</code></pre>
+
+  <h4>Methods</h4>
+  <table>
+    <tr><th>Method</th><th>Description</th></tr>
+    <tr><td><code>load_from_directory(mesh_dir, ...)</code></td><td>Load .obj + .json pairs from a directory</td></tr>
+    <tr><td><code>add_predictions_from_directory(pred_dir)</code></td><td>Attach prediction labels by matching filenames</td></tr>
+    <tr><td><code>add_sample(sample)</code></td><td>Add a single Sample</td></tr>
+    <tr><td><code>add_samples(samples)</code></td><td>Add multiple Samples</td></tr>
+    <tr><td><code>stats()</code></td><td>Dataset-level statistics dict</td></tr>
+    <tr><td><code>summary_list()</code></td><td>List of sample summary dicts</td></tr>
+    <tr><td><code>len(ds)</code></td><td>Number of samples</td></tr>
+    <tr><td><code>ds[i]</code></td><td>Access sample by index</td></tr>
+  </table>
+
+  <h4><code>load_from_directory</code> Parameters</h4>
+  <table>
+    <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+    <tr><td><code>mesh_dir</code></td><td>str</td><td>&mdash;</td><td>Directory containing mesh files</td></tr>
+    <tr><td><code>label_dir</code></td><td>str | None</td><td>same as mesh_dir</td><td>Directory containing label JSONs</td></tr>
+    <tr><td><code>mesh_ext</code></td><td>str</td><td><code>".obj"</code></td><td>Mesh file extension</td></tr>
+    <tr><td><code>label_ext</code></td><td>str</td><td><code>".json"</code></td><td>Label file extension</td></tr>
+    <tr><td><code>role</code></td><td>str</td><td><code>"ground_truth"</code></td><td><code>"ground_truth"</code> or <code>"predictions"</code></td></tr>
+    <tr><td><code>max_samples</code></td><td>int | None</td><td>None</td><td>Limit the number of loaded samples</td></tr>
+  </table>
+</section>
+
+<!-- PYTHON API: Sample -->
+<section id="api-sample">
+  <h2>Python API: Sample</h2>
+  <p>A <code>Sample</code> represents one mesh with optional labels.</p>
+  <pre><code><span class="kw">from</span> meshlens <span class="kw">import</span> Sample
+
+s = Sample(<span class="str">"/path/to/mesh.obj"</span>, name=<span class="str">"my_mesh"</span>)
+s.load_labels(<span class="str">"/path/to/labels.json"</span>, role=<span class="str">"ground_truth"</span>)</code></pre>
+
+  <h4>Properties</h4>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>vertices</code></td><td>ndarray [N, 3]</td><td>Vertex positions</td></tr>
+    <tr><td><code>faces</code></td><td>ndarray [M, 3]</td><td>Face vertex indices (0-based)</td></tr>
+    <tr><td><code>edges</code></td><td>ndarray [E, 2]</td><td>Unique edge vertex pairs</td></tr>
+    <tr><td><code>normals</code></td><td>ndarray [N, 3]</td><td>Per-vertex normals</td></tr>
+    <tr><td><code>num_vertices</code></td><td>int</td><td>Vertex count</td></tr>
+    <tr><td><code>num_faces</code></td><td>int</td><td>Face count</td></tr>
+    <tr><td><code>num_edges</code></td><td>int</td><td>Edge count</td></tr>
+    <tr><td><code>ground_truth</code></td><td>LabelField | None</td><td>Ground-truth labels</td></tr>
+    <tr><td><code>predictions</code></td><td>LabelField | None</td><td>Prediction labels</td></tr>
+  </table>
+</section>
+
+<!-- PYTHON API: LabelField -->
+<section id="api-labelfield">
+  <h2>Python API: LabelField</h2>
+  <p>A <code>LabelField</code> holds one set of integer labels.</p>
+  <pre><code><span class="kw">from</span> meshlens <span class="kw">import</span> LabelField
+
+lf = LabelField.from_json(<span class="str">"/path/to/labels.json"</span>)
+<span class="fn">print</span>(lf.label_type)     <span class="cm"># "vertex_labels"</span>
+<span class="fn">print</span>(lf.unique_labels)  <span class="cm"># [0, 31, 32, 33, ...]</span>
+<span class="fn">print</span>(lf.class_counts)   <span class="cm"># {0: 2700, 31: 180, ...}</span></code></pre>
+
+  <h4>Properties</h4>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>label_type</code></td><td>str</td><td><code>"vertex_labels"</code>, <code>"face_labels"</code>, or <code>"edge_labels"</code></td></tr>
+    <tr><td><code>labels</code></td><td>List[int]</td><td>Raw label array</td></tr>
+    <tr><td><code>unique_labels</code></td><td>List[int]</td><td>Sorted unique label IDs</td></tr>
+    <tr><td><code>class_counts</code></td><td>Dict[int, int]</td><td>Per-class element counts</td></tr>
+  </table>
+</section>
+
+<!-- PYTHON API: launch_app -->
+<section id="api-launch">
+  <h2>Python API: launch_app</h2>
+  <pre><code><span class="kw">from</span> meshlens <span class="kw">import</span> launch_app
+
+launch_app(dataset, port=<span class="num">5151</span>, host=<span class="str">"0.0.0.0"</span>, debug=<span class="num">False</span>)</code></pre>
+  <table>
+    <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+    <tr><td><code>dataset</code></td><td>Dataset</td><td>&mdash;</td><td>The dataset to serve</td></tr>
+    <tr><td><code>port</code></td><td>int</td><td>5151</td><td>HTTP port</td></tr>
+    <tr><td><code>host</code></td><td>str</td><td>"0.0.0.0"</td><td>Bind address</td></tr>
+    <tr><td><code>debug</code></td><td>bool</td><td>False</td><td>Flask debug mode</td></tr>
+  </table>
+</section>
+
+<!-- REST API -->
+<section id="rest-api">
+  <h2>REST API Endpoints</h2>
+  <table>
+    <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+    <tr><td>GET</td><td><code>/api/dataset</code></td><td>Dataset statistics (sample count, class counts, vertex/face stats)</td></tr>
+    <tr><td>GET</td><td><code>/api/samples</code></td><td>Summary list of all samples</td></tr>
+    <tr><td>GET</td><td><code>/api/samples/&lt;id&gt;</code></td><td>Full detail: mesh geometry + labels + derived labels + colormap</td></tr>
+    <tr><td>GET</td><td><code>/api/samples/&lt;id&gt;/mesh</code></td><td>Mesh geometry only (vertices, faces, edges, normals)</td></tr>
+    <tr><td>GET</td><td><code>/api/samples/&lt;id&gt;/labels/&lt;role&gt;</code></td><td>Labels for role (<code>ground_truth</code> or <code>predictions</code>)</td></tr>
+  </table>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <h2>Architecture</h2>
+  <pre><code>51_mesh/
+├── run.py                    <span class="cm"># CLI entry point</span>
+├── requirements.txt          <span class="cm"># flask, numpy</span>
+├── README.md
+├── docs/
+│   └── index.html            <span class="cm"># This documentation</span>
+└── meshlens/
+    ├── __init__.py            <span class="cm"># Public API</span>
+    ├── core.py                <span class="cm"># Dataset, Sample, LabelField, OBJ parser</span>
+    ├── server.py              <span class="cm"># Flask app + REST endpoints</span>
+    ├── templates/
+    │   └── index.html         <span class="cm"># Single-page app template</span>
+    └── static/
+        ├── css/style.css      <span class="cm"># Dark theme</span>
+        └── js/app.js          <span class="cm"># Three.js viewer + UI</span></code></pre>
+
+  <h3>Data Flow</h3>
+  <div class="flow">
+    <div class="flow-step">OBJ + JSON<br><small style="color:var(--text3)">on disk</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">Python Core<br><small style="color:var(--text3)">parse &amp; compute</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">Flask API<br><small style="color:var(--text3)">JSON endpoints</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">Three.js<br><small style="color:var(--text3)">WebGL render</small></div>
+  </div>
+</section>
+
+<!-- ALGORITHMS -->
+<section id="algorithms">
+  <h2>Algorithms</h2>
+
+  <h3>OBJ Parsing</h3>
+  <p>Reads <code>v</code> (vertex) and <code>f</code> (face) lines. Faces are converted to 0-based indexing. Supports <code>v/vt/vn</code> format (texture and normal indices are ignored).</p>
+
+  <h3>Edge Extraction</h3>
+  <p>For each face (a, b, c), three edges are generated: (a,b), (b,c), (a,c). Each edge is stored as (min, max) to eliminate duplicates, then passed through <code>np.unique</code>.</p>
+
+  <h3>Vertex Normal Computation</h3>
+  <p>Area-weighted vertex normals: each face normal (via cross product) is accumulated onto its three vertices, then all vertex normals are normalized.</p>
+
+  <h3>Mesh Normalization</h3>
+  <p>Before sending to the frontend, vertices are centered at the origin and scaled so the maximum absolute coordinate is 1.0.</p>
+
+  <h3>Euler Characteristic &amp; Genus</h3>
+  <p>Computed as <strong>&chi; = V - E + F</strong>. For a closed orientable surface, genus = (2 - &chi;) / 2.</p>
+</section>
+
+<!-- TECH STACK -->
+<section id="tech-stack">
+  <h2>Technology Stack</h2>
+  <table>
+    <tr><th>Layer</th><th>Technology</th><th>Role</th></tr>
+    <tr><td>Backend</td><td>Python 3 / Flask</td><td>REST API, mesh parsing, label computation</td></tr>
+    <tr><td>Numerics</td><td>NumPy</td><td>Vertex normals, edge extraction, label derivation</td></tr>
+    <tr><td>Frontend</td><td>Vanilla JS (ES modules)</td><td>UI logic, state management</td></tr>
+    <tr><td>3D Rendering</td><td>Three.js r162</td><td>WebGL meshes, orbit controls, wireframe/edge overlays</td></tr>
+    <tr><td>Styling</td><td>Custom CSS</td><td>Dark theme inspired by FiftyOne</td></tr>
+  </table>
+</section>
+
+</main>
+
+<!-- Highlight active nav link on scroll -->
+<script>
+const sections = document.querySelectorAll('section[id], .hero[id]');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  for (const s of sections) {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  }
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeshLens — {{ dataset_name }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=2">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Top bar -->
+    <header id="topbar">
+      <div class="topbar-left">
+        <span class="logo">◆ MeshLens</span>
+        <span class="dataset-badge" id="dataset-badge">{{ dataset_name }}</span>
+        <span class="sample-count" id="sample-count"></span>
+      </div>
+      <div class="topbar-center">
+        <button class="tab-btn active" data-view="gallery">Gallery</button>
+        <button class="tab-btn" data-view="detail">Detail</button>
+        <button class="tab-btn" data-view="animations">Animations</button>
+        <button class="tab-btn" data-view="stats">Statistics</button>
+      </div>
+      <div class="topbar-right">
+        <input type="text" id="search-input" placeholder="Search samples…">
+      </div>
+    </header>
+
+    <!-- Main layout -->
+    <div class="main-layout">
+      <!-- Sidebar -->
+      <aside id="sidebar">
+        <div class="sidebar-header">
+          <h3>Samples</h3>
+          <select id="sort-select">
+            <option value="name">Sort: Name</option>
+            <option value="vertices">Sort: Vertices</option>
+            <option value="faces">Sort: Faces</option>
+          </select>
+        </div>
+        <ul id="sample-list" class="sample-list"></ul>
+      </aside>
+
+      <!-- Content area -->
+      <main id="content">
+        <!-- Gallery view -->
+        <div id="gallery-view" class="view active-view">
+          <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+
+        <!-- Detail view -->
+        <div id="detail-view" class="view">
+          <div class="detail-topbar">
+            <button id="btn-back" class="btn-icon" title="Back to gallery">← Back</button>
+            <h2 id="detail-title"></h2>
+            <div class="detail-mode-btns">
+              <button class="mode-btn active" data-mode="gt">Ground Truth</button>
+              <button class="mode-btn" data-mode="pred">Prediction</button>
+              <button class="mode-btn" data-mode="compare">Compare</button>
+              <button class="mode-btn" data-mode="plain">Plain</button>
+            </div>
+          </div>
+          <div class="detail-body">
+            <div id="viewer-container" class="viewer-container">
+              <canvas id="viewer-canvas"></canvas>
+              <!-- Visualization toolbar overlay -->
+              <div id="viz-toolbar" class="viz-toolbar">
+                <div class="viz-group">
+                  <span class="viz-label">Color by</span>
+                  <div class="viz-btns">
+                    <button class="viz-btn active" data-viz="vertex">Vertices</button>
+                    <button class="viz-btn" data-viz="face">Faces</button>
+                  </div>
+                </div>
+                <div class="viz-divider"></div>
+                <div class="viz-group">
+                  <span class="viz-label">Overlay</span>
+                  <div class="viz-btns">
+                    <button class="viz-btn toggle-btn" data-toggle="wireframe">Wireframe</button>
+                    <button class="viz-btn toggle-btn" data-toggle="edges">Edges</button>
+                    <button class="viz-btn toggle-btn" data-toggle="boundaries">Boundaries</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="viewer-container-2" class="viewer-container" style="display:none">
+              <canvas id="viewer-canvas-2"></canvas>
+            </div>
+            <div id="detail-panel" class="detail-panel">
+              <div class="panel-section">
+                <h4>Mesh Info</h4>
+                <div id="mesh-info"></div>
+              </div>
+              <div class="panel-section">
+                <h4>Label Legend</h4>
+                <div id="label-legend"></div>
+              </div>
+              <div class="panel-section" id="accuracy-section" style="display:none">
+                <h4>Metrics</h4>
+                <div id="metrics-level-selector" class="metrics-level-selector">
+                  <button class="metrics-level-btn active" data-level="vertex">Vertex</button>
+                  <button class="metrics-level-btn" data-level="face">Face</button>
+                  <button class="metrics-level-btn" data-level="edge">Edge</button>
+                </div>
+                <div id="metrics-info"></div>
+                <div id="iou-detail"></div>
+              </div>
+              <div class="panel-section">
+                <h4>Class Distribution</h4>
+                <div id="class-distribution"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats view -->
+        <div id="stats-view" class="view">
+          <div class="stats-grid" id="stats-grid"></div>
+        </div>
+
+        <!-- Animations view -->
+        <div id="animations-view" class="view">
+          <div class="detail-topbar">
+            <h2 id="anim-title">Select an object from Gallery to animate</h2>
+          </div>
+          <div class="detail-body" style="justify-content: center;">
+            <div id="viewer-container-anim" class="viewer-container" style="flex: none; width: 100%; max-width: 1200px; margin: 0 auto;">
+              <canvas id="viewer-canvas-anim"></canvas>
+              <!-- Animations toolbar overlay -->
+              <div id="anim-toolbar" class="viz-toolbar glassmorphic-toolbar">
+                <div class="viz-group">
+                  <span class="viz-label">Overlay</span>
+                  <div class="viz-btns">
+                    <button class="viz-btn anim-toggle-btn" data-anim-toggle="wireframe">Wireframe</button>
+                    <button class="viz-btn anim-toggle-btn" data-anim-toggle="edges">Edges</button>
+                    <button class="viz-btn anim-toggle-btn" data-anim-toggle="boundaries">Boundaries</button>
+                  </div>
+                </div>
+                <div class="viz-divider"></div>
+                <div class="viz-group">
+                  <span class="viz-label">Colors</span>
+                  <div class="viz-btns color-pickers">
+                    <input type="color" id="anim-mesh-color" value="#aaaaaa" title="Mesh Color" class="color-picker-btn">
+                    <input type="color" id="anim-bg-color" value="#0f1729" title="Background Color" class="color-picker-btn">
+                  </div>
+                </div>
+                <div class="viz-divider"></div>
+                <div class="viz-group">
+                  <span class="viz-label">Animation</span>
+                  <div class="viz-btns">
+                    <button class="viz-btn toggle-btn" id="btn-anim-rotate">Rotate</button>
+                  </div>
+                </div>
+                <div class="viz-divider"></div>
+                <div class="viz-group">
+                  <span class="viz-label">Record</span>
+                  <div class="viz-btns">
+                    <button class="viz-btn" id="btn-anim-record" style="color: #ff5555;">Record Video</button>
+                  </div>
+                </div>
+                <div class="viz-divider"></div>
+                <div class="viz-group">
+                  <span class="viz-label">Bg Image</span>
+                  <div class="viz-btns" style="display:flex;align-items:center;">
+                    <input type="file" id="bg-upload" accept="image/*" style="font-size: 11px; color: var(--text-muted); max-width: 130px;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js?v=3"></script>
+</body>
+</html>
