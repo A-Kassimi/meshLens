@@ -32,7 +32,7 @@ MeshLens lets you browse, inspect, and compare labeled 3D meshes through a moder
 **Requirements:** Python 3.8+, pip
 
 ```bash
-cd 51_mesh
+cd meshLens
 pip install -r requirements.txt
 ```
 
@@ -209,7 +209,7 @@ MeshLens exposes a REST API for programmatic access:
 ## Project Structure
 
 ```
-51_mesh/
+meshLens/
 ├── run.py                          # CLI entry point
 ├── requirements.txt                # Python dependencies
 ├── README.md                       # This file
