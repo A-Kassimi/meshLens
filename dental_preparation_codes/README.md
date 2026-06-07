@@ -25,18 +25,39 @@ configuration used by the scripts in `../scripts/`.
 4. [Design Decisions](#design-decisions)
 5. [Dependencies](#dependencies)
 6. [Usage Examples](#usage-examples)
+7. [Scripts Reference](#scripts-reference)
+   - [prepare_dataset.py](#prepare_datasetpy--single-scan-pipeline)
+   - [batch_prepare.py](#batch_preparepy--batch-over-a-flat-directory)
+   - [batch_prepare_all_parts.py](#batch_prepare_all_partspy--full-multi-part-batch)
+   - [rerun_failed.py](#rerun_failedpy--re-process-failed-samples)
+   - [compare_before_after.py](#compare_before_afterpy--polyscope-beforeafter-viewer)
+   - [visualize_mesh.py](#visualize_meshpy--single-mesh-label-viewer)
+   - [visualize_low_boundary.py](#visualize_low_boundarypy--low-accuracy-sample-viewer)
+   - [visualize_good_vs_damaged.py](#visualize_good_vs_damagedpy--matplotlib-usable-vs-damaged-grid)
+   - [generate_paper_figures.py](#generate_paper_figurespy--publication-quality-figure-suite)
+8. [Quick-start Cheat Sheet](#quick-start-cheat-sheet)
 
 ---
 
 ## Package Overview
 
 ```
-dental_prep/
+dental_preparation_codes/
 ├── __init__.py          ← Makes this a Python package
 ├── config.py            ← All paths and hyperparameters in one place
 ├── mesh_utils.py        ← Core geometry functions (load / repair / simplify / save)
 ├── evaluate_labels.py   ← Label transfer quality metrics
-└── README.md            ← This file
+├── README.md            ← This file
+└── scripts/
+    ├── prepare_dataset.py           ← Single-scan pipeline
+    ├── batch_prepare.py             ← Batch over one directory
+    ├── batch_prepare_all_parts.py   ← Multi-part full batch
+    ├── rerun_failed.py              ← Retry failed samples
+    ├── compare_before_after.py      ← Polyscope before/after viewer
+    ├── visualize_mesh.py            ← Polyscope single-mesh viewer
+    ├── visualize_low_boundary.py    ← Polyscope low-accuracy viewer
+    ├── visualize_good_vs_damaged.py ← Matplotlib usable vs damaged grid
+    └── generate_paper_figures.py    ← All publication figures
 ```
 
 **How to import** (from the project root `dental_arcs_preparation/`):
@@ -494,4 +515,372 @@ print_report(res)
 # Just config values
 from dental_prep.config import TARGET_FACES, KNN_K
 print(f"Decimation target: {TARGET_FACES} faces, KNN K={KNN_K}")
+```
+
+---
+
+## Scripts Reference
+
+All entry-point scripts live in `scripts/`. Run them from the project root
+`dental_arcs_preparation/` so that Python can find the `dental_prep` package.
+
+```
+scripts/
+├── prepare_dataset.py           ← Single-scan pipeline (interactive / debugging)
+├── batch_prepare.py             ← Batch over one flat directory
+├── batch_prepare_all_parts.py   ← Batch over all data_part_* / upper|lower trees
+├── rerun_failed.py              ← Re-process ERROR rows from batch_report.csv
+├── compare_before_after.py      ← Polyscope side-by-side before/after viewer
+├── visualize_mesh.py            ← Polyscope single-mesh label viewer
+├── visualize_low_boundary.py    ← Polyscope viewer for low-accuracy samples
+├── visualize_good_vs_damaged.py ← Matplotlib grid: usable vs damaged meshes
+└── generate_paper_figures.py    ← Generate all publication-quality figures (PDF+PNG)
+```
+
+---
+
+### `prepare_dataset.py` — Single-scan pipeline
+
+Runs the **full 8-step pipeline** on one `.obj` / `.json` pair with verbose
+per-step output. Designed for interactive testing and debugging of individual
+scans.
+
+**Steps executed (printed to stdout)**
+
+| Step | Operation |
+|------|-----------|
+| 1 | Load raw mesh + labels |
+| 2 | Mesh repair (pre-decimation) |
+| 3 | Outlier removal (DBSCAN) |
+| 4 | Quadric decimation |
+| 5 | K-NN label transfer |
+| 6 | Post-decimation repair |
+| 7 | Final quality check |
+| 8 | Save `.obj` + `.json` |
+
+**CLI arguments**
+
+| Argument | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `--obj` | ✅ | — | Path to the raw `.obj` mesh |
+| `--json` | ✅ | — | Path to the raw `.json` labels |
+| `--out-dir` | ✅ | — | Output directory |
+| `--target-faces` | ❌ | `12000` | Target face count after decimation |
+| `--knn-k` | ❌ | `7` | K for K-NN label voting |
+
+**Usage**
+
+```bash
+# Run from dental_arcs_preparation/
+python -m dental_preparation_codes.scripts.prepare_dataset \
+    --obj  /data/raw/data_part_1/lower/PATIENT01/PATIENT01_lower.obj \
+    --json /data/raw/data_part_1/lower/PATIENT01/PATIENT01_lower.json \
+    --out-dir ./output_single
+```
+
+---
+
+### `batch_prepare.py` — Batch over a flat directory
+
+Walks a **single raw directory** (flat or nested), processes every
+`.obj` / `.json` pair, and prints an aggregate report at the end.
+
+**Key behaviours**
+- Skips samples that raise exceptions (prints `[SKIP]`)
+- Aggregates mean ± std of round-trip, interior, and boundary accuracy
+- Reports total vertex / face counts and global class distribution
+
+**CLI arguments**
+
+| Argument | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `--raw-dir` | ❌ | `RAW_DATA_DIR` from config | Directory to scan |
+| `--out-dir` | ❌ | `OUTPUT_DIR` from config | Output directory |
+| `--target-faces` | ❌ | `12000` | Target face count |
+| `--knn-k` | ❌ | `7` | K for K-NN voting |
+
+**Usage**
+
+```bash
+python -m dental_preparation_codes.scripts.batch_prepare \
+    --raw-dir /data/raw/data_part_1/lower \
+    --out-dir ./output/data_part_1/lower
+```
+
+**Sample output**
+
+```
+=================================================================
+       BATCH DATASET PREPARATION REPORT
+=================================================================
+  Samples processed:   300 / 300
+  Total time:          843.2s  (2.8s per sample)
+  ...
+  Label transfer quality (mean ± std over 300 samples):
+    Round-trip accuracy:  96.31% ± 1.42%
+    Interior accuracy:    99.98% ± 0.07%
+    Boundary accuracy:    87.45% ± 6.83%
+=================================================================
+```
+
+---
+
+### `batch_prepare_all_parts.py` — Full multi-part batch
+
+Iterates over **all `data_part_*` folders** (each containing `upper/` and
+`lower/` subdirectories), processes every scan, and saves a per-sample CSV
+report (`batch_report.csv`) in addition to the console output.
+
+**Extra features over `batch_prepare.py`**
+- Selectable parts (`--parts 1 3 5`) and jaws (`--jaws upper`)
+- Per-part / per-jaw breakdown table in the aggregate report
+- Writes `batch_report.csv` with columns: `part, jaw, sample, status, raw_verts, raw_faces, final_verts, final_faces, quality_passed, roundtrip_acc, interior_acc, boundary_acc, time_s`
+
+**CLI arguments**
+
+| Argument | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `--raw-dir` | ❌ | `ALL_PARTS_RAW_DIR` | Root containing `data_part_*` dirs |
+| `--out-dir` | ❌ | `ALL_PARTS_OUTPUT_DIR` | Output root |
+| `--target-faces` | ❌ | `12000` | Target face count |
+| `--knn-k` | ❌ | `7` | K for K-NN voting |
+| `--parts` | ❌ | all found | Space-separated part numbers, e.g. `1 2 3` |
+| `--jaws` | ❌ | `upper lower` | Which jaws to process |
+
+**Usage**
+
+```bash
+# Process all parts, both jaws
+python -m dental_preparation_codes.scripts.batch_prepare_all_parts
+
+# Process only parts 1 and 4, upper jaw only
+python -m dental_preparation_codes.scripts.batch_prepare_all_parts \
+    --parts 1 4 --jaws upper
+```
+
+---
+
+### `rerun_failed.py` — Re-process failed samples
+
+Reads `batch_report.csv` produced by `batch_prepare_all_parts.py`, finds
+every row with `status` starting with `ERROR`, attempts to re-process
+each failed sample, and **merges** the updated rows back into the CSV.
+
+**Workflow**
+1. Read `batch_report.csv`
+2. For each `ERROR` row → locate raw `.obj` / `.json` in `ALL_PARTS_RAW_DIR`
+3. Run the full pipeline again
+4. If successful → update row to `OK` with new metrics
+5. If still failing → keep the `ERROR` status
+6. Overwrite `batch_report.csv` with merged results
+
+**No CLI arguments** — all paths are taken from `config.py`.
+
+**Usage**
+
+```bash
+# Run after batch_prepare_all_parts.py to fix failures
+python -m dental_preparation_codes.scripts.rerun_failed
+```
+
+**Sample output**
+
+```
+Found 12 failed samples to re-process.
+  [1/12] data_part_2/upper/OR84V09H_upper
+  ...
+============================================================
+  Re-run complete:
+    Previously failed:  12
+    Now fixed:          9
+    Still failing:      3
+  Updated CSV → .../output_all_parts/batch_report.csv
+============================================================
+```
+
+---
+
+### `compare_before_after.py` — Polyscope before/after viewer
+
+Opens a **Polyscope** interactive window showing the original raw scan
+and the processed (simplified + labelled) mesh **side by side**, each
+vertex painted by tooth class using a shared `tab20` colormap.
+
+The two meshes are automatically offset along the X axis so they do not
+overlap.
+
+**CLI arguments**
+
+| Argument | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `--orig-obj` | ✅ | — | Path to original `.obj` |
+| `--orig-json` | ✅ | — | Path to original `.json` |
+| `--simp-obj` | ✅ | — | Path to simplified `.obj` |
+| `--simp-json` | ✅ | — | Path to simplified `.json` |
+| `--orig-key` | ❌ | `"labels"` | JSON key for original labels |
+| `--simp-key` | ❌ | `"vertex_labels"` | JSON key for simplified labels |
+
+**Usage**
+
+```bash
+python -m dental_preparation_codes.scripts.compare_before_after \
+    --orig-obj  /data/raw/data_part_1/lower/P01/P01_lower.obj \
+    --orig-json /data/raw/data_part_1/lower/P01/P01_lower.json \
+    --simp-obj  ./output_all_parts/data_part_1/lower/P01_lower.obj \
+    --simp-json ./output_all_parts/data_part_1/lower/P01_lower.json
+```
+
+> **Requires**: `polyscope` — install with `pip install polyscope`
+
+---
+
+### `visualize_mesh.py` — Single-mesh label viewer
+
+Opens a **Polyscope** window for one processed mesh, painting each
+vertex by its tooth class label (tab20 colormap). Prints vertex count
+and class count to stdout.
+
+**CLI arguments**
+
+| Argument | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `--obj` | ✅ | — | Path to `.obj` mesh |
+| `--json` | ✅ | — | Path to `.json` labels |
+| `--labels-key` | ❌ | `"vertex_labels"` | JSON key for labels |
+
+**Usage**
+
+```bash
+python -m dental_preparation_codes.scripts.visualize_mesh \
+    --obj  ./output_all_parts/data_part_1/lower/P01_lower.obj \
+    --json ./output_all_parts/data_part_1/lower/P01_lower.json
+```
+
+---
+
+### `visualize_low_boundary.py` — Low-accuracy sample viewer
+
+Reads `batch_report.csv`, filters samples whose **boundary accuracy is
+below a configurable threshold** (default 40%), then displays all of them
+in a single **Polyscope** session arranged in a grid:
+
+- Left column: original raw mesh
+- Right column: simplified mesh
+- Each pair labeled with `bnd=XX% rt=XX%`
+
+Samples are sorted from lowest to highest boundary accuracy so the worst
+cases appear at the top.
+
+**CLI arguments**
+
+| Argument | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `--threshold` | ❌ | `40.0` | Show samples with `boundary_acc < threshold` |
+| `--csv` | ❌ | `ALL_PARTS_OUTPUT_DIR/batch_report.csv` | CSV path |
+| `--raw-dir` | ❌ | `ALL_PARTS_RAW_DIR` | Root of raw data |
+| `--out-dir` | ❌ | `ALL_PARTS_OUTPUT_DIR` | Root of processed data |
+
+**Usage**
+
+```bash
+# Show all samples with boundary accuracy below 40%
+python -m dental_preparation_codes.scripts.visualize_low_boundary
+
+# Tighten threshold to 60%
+python -m dental_preparation_codes.scripts.visualize_low_boundary --threshold 60
+```
+
+---
+
+### `visualize_good_vs_damaged.py` — Matplotlib usable vs damaged grid
+
+Generates a **2 × 3 Matplotlib figure** saved to `figures/`:
+- Top row: 3 "usable" (high-accuracy) meshes
+- Bottom row: 3 "damaged" (low-accuracy) meshes
+
+Each panel is rendered as a 3D plot (matplotlib `Poly3DCollection`)
+coloured by tooth label. The sample names, round-trip accuracy, and
+boundary accuracy are printed in the panel title.
+
+The good/bad sample lists are **hardcoded** in the script — edit the
+`GOOD` and `BAD` lists near the top to change which scans are shown.
+
+**No CLI arguments** — run directly:
+
+```bash
+python dental_preparation_codes/scripts/visualize_good_vs_damaged.py
+# → saves figures/good_vs_damaged.png  and  figures/good_vs_damaged.pdf
+```
+
+**Output**
+
+| File | Description |
+|------|-------------|
+| `figures/good_vs_damaged.png` | Raster (200 dpi) |
+| `figures/good_vs_damaged.pdf` | Vector (for paper) |
+
+---
+
+### `generate_paper_figures.py` — Publication-quality figure suite
+
+Generates **12 figures** from `batch_report.csv` and saves each as both
+`.pdf` (vector) and `.png` (300 dpi) inside a `figures/` directory.
+
+**No CLI arguments** — all paths come from `config.py`.
+
+```bash
+python -m dental_preparation_codes.scripts.generate_paper_figures
+```
+
+**Figure catalogue**
+
+| File | Title | Type |
+|------|-------|------|
+| `fig1_pipeline_diagram` | Data Preparation Pipeline Overview | Diagram (FancyBboxPatch) |
+| `fig2_boundary_acc_histogram` | Distribution of Boundary Vertex Accuracy | Histogram ×3 (all / upper / lower) |
+| `fig3_roundtrip_acc_histogram` | Distribution of Round-Trip Label Accuracy | Histogram ×3 |
+| `fig4_boxplot_upper_lower` | Upper vs. Lower Jaw Comparison | Box plots ×3 metrics |
+| `fig5_per_part_bars` | Per-Partition Breakdown | Grouped bar charts ×3 |
+| `fig6_scatter_boundary_vs_roundtrip` | Boundary vs. Round-Trip Accuracy | Scatter (one dot = one scan) |
+| `fig7_compression_ratio` | Mesh Compression (~19× reduction) | Overlaid histograms (raw vs output) |
+| `fig8_cdf_accuracy` | Cumulative Distribution of Label Transfer Accuracy | CDF lines |
+| `fig9_mesh_before_after` | Before vs. After Pipeline Processing | 3D mesh renders |
+| `fig10_quality_pass_rate` | Topological Quality Pass Rate per Partition | Bar chart |
+| `fig11_time_vs_size` | Processing Time vs. Raw Mesh Size | Scatter + linear fit |
+| `fig12_summary_dashboard` | Dataset Preparation — Summary Dashboard (1,800 Scans) | 6-panel dashboard |
+
+
+
+**Requirements**: `matplotlib`, `numpy`, `trimesh`
+(loaded lazily in `fig9_mesh_before_after` only)
+
+---
+
+## Quick-start Cheat Sheet
+
+```bash
+# 1. Single scan — verbose, step-by-step
+python -m dental_preparation_codes.scripts.prepare_dataset \
+    --obj raw/scan.obj --json raw/scan.json --out-dir ./out
+
+# 2. Batch one directory
+python -m dental_preparation_codes.scripts.batch_prepare \
+    --raw-dir /data/raw/part1/lower --out-dir ./out/part1/lower
+
+# 3. Full multi-part run (writes batch_report.csv)
+python -m dental_preparation_codes.scripts.batch_prepare_all_parts
+
+# 4. Fix failures from step 3
+python -m dental_preparation_codes.scripts.rerun_failed
+
+# 5. Visual QA — interactive before/after
+python -m dental_preparation_codes.scripts.compare_before_after \
+    --orig-obj raw/scan.obj --orig-json raw/scan.json \
+    --simp-obj out/scan.obj --simp-json out/scan.json
+
+# 6. Inspect low-accuracy samples
+python -m dental_preparation_codes.scripts.visualize_low_boundary --threshold 50
+
+# 7. Generate all paper figures
+python -m dental_preparation_codes.scripts.generate_paper_figures
 ```
