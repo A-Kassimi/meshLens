@@ -18,7 +18,7 @@ MeshLens has two parts:
 Requirements: Python 3.9+, pip. No GPU is needed.
 
 ```bash
-git clone https://github.com/A-Kassimi/meshLens.git
+git clone --branch v1.0.0 https://github.com/A-Kassimi/meshLens.git
 cd meshLens
 pip install -e .            # installs dental_prep and meshlens
 pip install -e ".[test]"    # optional: also installs pytest

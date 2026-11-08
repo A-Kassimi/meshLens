@@ -4,7 +4,7 @@ title: "MeshLens: automated repair, simplification and label transfer for labell
 version: 1.0.0
 date-released: 2026-11-08   # update to the release date
 license: MIT
-repository-code: "https://github.com/A-Kassimi/meshLens"
+repository-code: "https://github.com/A-Kassimi/meshLens/tree/v1.0.0"
 # doi: 10.5281/zenodo.XXXXXXX   # add after archiving the release on Zenodo
 authors:
   - family-names: Kassimi
