@@ -8,30 +8,27 @@ Adjust these parameters to match your data paths and desired output.
 # Paths
 # ---------------------------------------------------------------------------
 
-# Raw scan directory – each sub-folder should contain one .obj and one .json
-RAW_DATA_DIR = (
-    "/home/amine-kassimi/Documents/amine/DOC/"
-    "TEETH_DATA_from_web/data_part_1/lower"
-)
+# All paths can be set with environment variables or overridden on the
+# command line (--raw-dir / --out-dir). Defaults are relative to the
+# current working directory.
+import os
+
+# Raw scan directory for single-folder runs (one .obj + .json per scan)
+RAW_DATA_DIR = os.environ.get("DENTAL_PREP_RAW_DIR", os.path.join("data", "raw"))
 
 # Where the processed (cleaned + simplified) meshes will be saved
-OUTPUT_DIR = (
-    "/home/amine-kassimi/Documents/amine/DOC/"
-    "Data Preparing DentalARCS 12000F/prepared_dataset"
-)
+OUTPUT_DIR = os.environ.get("DENTAL_PREP_OUT_DIR", os.path.join("data", "prepared"))
 
 # ---------------------------------------------------------------------------
-# ALL DATA PARTS (data_part_1 … data_part_6, upper + lower)
+# ALL DATA PARTS (data_part_1 ... data_part_6, upper + lower), i.e. the
+# folder layout of the 3DTeethSeg'22 / Teeth3DS download
 # ---------------------------------------------------------------------------
 
-ALL_PARTS_RAW_DIR = (
-    "/home/amine-kassimi/Documents/USB16gb/doctorat/3Dteeths/DATA_PARTS_ALL"
-)
+ALL_PARTS_RAW_DIR = os.environ.get("DENTAL_PREP_ALL_PARTS_RAW_DIR",
+                                   os.path.join("data", "3DTeethSeg22"))
 
-ALL_PARTS_OUTPUT_DIR = (
-    "/home/amine-kassimi/Documents/deep_Echo_files/Bench_Testing/"
-    "ultrasound_models_Newch/dental_arcs_preparation/output_all_parts"
-)
+ALL_PARTS_OUTPUT_DIR = os.environ.get("DENTAL_PREP_ALL_PARTS_OUT_DIR",
+                                      os.path.join("data", "3DTeethSeg22_prepared"))
 
 # ---------------------------------------------------------------------------
 # Mesh simplification

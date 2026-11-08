@@ -9,14 +9,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from meshlens import Dataset, launch_app
 
-DEFAULT_DATA = (
-    "/meshes/and/jsons/path"
-)
-
-
 def main():
     parser = argparse.ArgumentParser(description="MeshLens — 3D mesh label viewer")
-    parser.add_argument("--data", default=DEFAULT_DATA, help="Directory with .obj + .json files")
+    parser.add_argument("--data", required=True, help="Directory with .obj + .json files")
     parser.add_argument("--pred-dir", default=None, help="Optional directory with prediction .json files")
     parser.add_argument("--name", default=None, help="Dataset display name (defaults to folder name)")
     parser.add_argument("--max", type=int, default=150, help="Max samples to load (0 = all)")

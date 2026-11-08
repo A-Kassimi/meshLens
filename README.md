@@ -1,12 +1,99 @@
 # MeshLens
 
-**A FiftyOne-inspired platform for interactive 3D mesh visualization with ground-truth and prediction label support.**
+**Automated repair, simplification and label transfer for labelled 3D intraoral scans, with an interactive web viewer for labelled meshes.**
 
-MeshLens lets you browse, inspect, and compare labeled 3D meshes through a modern web UI. It supports vertex labels, face labels, and edge labels — with derived visualizations computed on-the-fly from vertex annotations.
+MeshLens has two parts:
+
+| Part | Package | What it does |
+|---|---|---|
+| **Preparation pipeline** | [`dental_prep`](dental_prep/README.md) | Turns raw intraoral scans with per-vertex tooth labels (FDI notation) into topologically checked meshes of about 12,000 faces with synchronised labels, and writes a per-scan quality and label-agreement report. |
+| **Web viewer** | [`meshlens`](meshlens/) | Browses, inspects and compares labelled meshes (ground truth and predictions) in the browser. |
+
+![MeshLens detail view with the label-boundary overlay](docs/screenshots/meshlens_detail_boundaries.png)
 
 ---
 
-## Features
+## Installation
+
+Requirements: Python 3.9+, pip. No GPU is needed.
+
+```bash
+git clone https://github.com/A-Kassimi/meshLens.git
+cd meshLens
+pip install -e .            # installs dental_prep and meshlens
+pip install -e ".[test]"    # optional: also installs pytest
+```
+
+## Quick start
+
+### 1. Prepare labelled scans
+
+The pipeline reads the folder layout of the 3DTeethSeg'22 / Teeth3DS dataset
+(`data_part_1 … data_part_6`, each with `upper/` and `lower/`, one `.obj` mesh
+and one `.json` label file per scan). The data are **not** included in this
+repository; download them from the
+[3DTeethSeg'22 repository](https://github.com/abenhamadou/3DTeethSeg_MICCAI_Challenges)
+(licence CC BY-NC-ND 4.0, see *Data* below).
+
+```bash
+# one scan, step by step
+python -m dental_prep.scripts.prepare_dataset \
+    --obj ID_upper.obj --json ID_upper.json --out-dir out/
+
+# the whole dataset, with a per-scan report (batch_report.csv)
+python -m dental_prep.scripts.batch_prepare_all_parts \
+    --raw-dir data/3DTeethSeg22 --out-dir data/3DTeethSeg22_prepared
+
+# re-process only the scans that failed
+python -m dental_prep.scripts.rerun_failed
+```
+
+Each scan goes through six stages with one fixed configuration
+([`dental_prep/config.py`](dental_prep/config.py)): (1) topological repair,
+(2) largest connected component, (3) DBSCAN outlier removal, (4) quadric
+decimation to 12,000 faces, (5) K-nearest-neighbour inverse-distance weighted
+label transfer (K = 7), (6) a second repair pass and a quality gate (no
+degenerate faces, no non-manifold edges, one connected component, consistent
+winding). Paths can also be set with the environment variables
+`DENTAL_PREP_ALL_PARTS_RAW_DIR` and `DENTAL_PREP_ALL_PARTS_OUT_DIR`.
+
+**Outputs.** For each scan: `<ID>_<jaw>.obj` (simplified mesh) and
+`<ID>_<jaw>.json` (`{"vertex_labels": [...]}`, one label per vertex, same
+order as the vertices). For the run: `batch_report.csv` with one row per scan:
+
+| Column | Meaning |
+|---|---|
+| `part`, `jaw`, `sample`, `status` | Scan identification and processing status |
+| `raw_verts`, `raw_faces`, `final_verts`, `final_faces` | Mesh size before and after |
+| `quality_passed` | `True` if all four topological checks pass |
+| `roundtrip_acc` | % of pre-decimation vertices that recover their label from the simplified mesh |
+| `interior_acc`, `boundary_acc` | Agreement with the nearest original label on interior / boundary vertices of the simplified mesh |
+| `time_s` | Processing time (s) |
+
+Full documentation of every function and script: [`dental_prep/README.md`](dental_prep/README.md).
+
+### 2. Inspect the results in the viewer
+
+```bash
+python run.py --data data/3DTeethSeg22_prepared/data_part_1/upper --max 20
+# then open http://localhost:5151
+```
+
+| Gallery | Statistics |
+|---|---|
+| ![Gallery](docs/screenshots/meshlens_gallery.png) | ![Statistics](docs/screenshots/meshlens_statistics.png) |
+
+### 3. Run the tests
+
+```bash
+pytest tests/
+```
+
+---
+
+## Viewer
+
+### Features
 
 | Feature | Description |
 |---------|-------------|
@@ -27,20 +114,7 @@ MeshLens lets you browse, inspect, and compare labeled 3D meshes through a moder
 
 ---
 
-## Installation
-
-**Requirements:** Python 3.8+, pip
-
-```bash
-cd meshLens
-pip install -r requirements.txt
-```
-
-Dependencies are minimal: `flask` and `numpy`.
-
----
-
-## Quick Start
+## Viewer quick start
 
 ### Command Line
 
@@ -210,22 +284,27 @@ MeshLens exposes a REST API for programmatic access:
 
 ```
 meshLens/
-├── run.py                          # CLI entry point
-├── requirements.txt                # Python dependencies
 ├── README.md                       # This file
-├── docs/
-│   └── index.html                  # HTML documentation
-└── meshlens/
-    ├── __init__.py                  # Public API
-    ├── core.py                     # Dataset, Sample, LabelField, mesh I/O
-    ├── server.py                   # Flask app + REST API
-    ├── templates/
-    │   └── index.html              # SPA template
-    └── static/
-        ├── css/
-        │   └── style.css           # Dark theme styles
-        └── js/
-            └── app.js              # Three.js viewer + UI logic
+├── Licence.txt                     # MIT licence
+├── CITATION.cff                    # How to cite the software
+├── pyproject.toml                  # Package definition (pip install -e .)
+├── requirements.txt                # Dependencies
+├── run.py                          # Viewer command-line entry point
+├── dental_prep/                    # Preparation pipeline
+│   ├── config.py                   # Fixed parameters and default paths
+│   ├── mesh_utils.py               # Load, repair, outliers, decimation, label transfer, checks
+│   ├── evaluate_labels.py          # Label-agreement measures
+│   ├── README.md                   # Full pipeline documentation
+│   └── scripts/                    # prepare_dataset, batch_prepare(_all_parts), rerun_failed
+├── meshlens/                       # Web viewer
+│   ├── core.py                     # Dataset, Sample, LabelField, mesh I/O
+│   ├── server.py                   # Flask app + REST API
+│   ├── templates/index.html        # SPA template
+│   └── static/                     # Three.js viewer + UI logic, styles
+├── tests/                          # Smoke tests on synthetic meshes
+└── docs/
+    ├── index.html                  # HTML documentation
+    └── screenshots/                # Images used in this README
 ```
 
 ### Module Reference
@@ -312,6 +391,20 @@ Boundary edges mark transitions between labeled regions.
 
 Final Output Data :
 https://drive.google.com/file/d/1ooDFtD1GWadYlpTDRs5r2PkCAmOsssGF/view?usp=sharing
+## Data
+
+The 3DTeethSeg'22 / Teeth3DS scans are distributed by their authors under
+CC BY-NC-ND 4.0 and are **not** part of this repository. Processed meshes
+derived from them must not be redistributed without the dataset owners'
+permission; the code here lets anyone regenerate them from the original
+download.
+
+## Citation
+
+If you use MeshLens, please cite it using the metadata in
+[`CITATION.cff`](CITATION.cff) and cite the 3DTeethSeg'22 papers when you use
+that dataset.
+
 ## License
 
-Internal tool. All rights reserved.
+MIT License (see [`Licence.txt`](Licence.txt)).

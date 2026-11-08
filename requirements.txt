@@ -1,2 +1,10 @@
-flask>=3.0
+# Preparation pipeline (dental_prep)
 numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.2
+trimesh>=4.0
+fast-simplification>=0.1.7   # backend of trimesh quadric decimation
+# Web viewer (meshlens)
+flask>=3.0
+# Tested with: Python 3.10, numpy 2.2.6, scipy 1.15.3, scikit-learn 1.7.2,
+# trimesh 4.11.5, fast-simplification 0.1.13, flask 3.1.3

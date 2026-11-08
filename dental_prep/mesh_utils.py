@@ -24,30 +24,86 @@ from sklearn.cluster import DBSCAN
 # Loading
 # ===================================================================
 
-def load_mesh_and_labels(obj_path, labels_json_path, labels_key="labels"):
+def _as_trimesh(mesh):
+    """Ensure a single Trimesh instance."""
+    if not isinstance(mesh, trimesh.Trimesh):
+        mesh = trimesh.util.concatenate(mesh.dump())
+    return mesh
+
+
+def align_mesh_to_reference(mesh, reference_mesh):
     """
-    Load a triangular mesh (.obj) and per-vertex labels from a JSON file.
+    Align *mesh* to *reference_mesh* with the Blender-style axis remap
+    commonly seen on exported .stl files: (x, y, z) → (x, z, -y), then
+    translate so centroids match.
+
+    Returns a copy of *mesh* with transformed vertices.
+    """
+    verts = np.asarray(mesh.vertices, dtype=np.float64)
+    ref = np.asarray(reference_mesh.vertices, dtype=np.float64)
+
+    centered = verts - verts.mean(axis=0)
+    # (x, y, z) → (x, z, -y)
+    remapped = centered[:, [0, 2, 1]] * np.array([1.0, 1.0, -1.0])
+    aligned = remapped + ref.mean(axis=0)
+
+    out = mesh.copy()
+    out.vertices = aligned
+    return out
+
+
+def load_mesh_and_labels(mesh_path, labels_json_path, labels_key="labels",
+                         label_source_mesh_path=None, knn_k=7):
+    """
+    Load a triangular mesh (.obj or .stl) and per-vertex labels from JSON.
+
+    For .stl inputs the vertices are welded (STL stores unique verts per
+    face).  When the JSON label count does not match the mesh (typical for
+    refined .stl exports), labels are transferred from
+    *label_source_mesh_path* (usually the companion .obj) via K-NN after
+    aligning the STL into the source coordinate frame.
 
     Returns
     -------
     mesh : trimesh.Trimesh
     vertex_labels : np.ndarray of int, shape (V,)
     """
-    mesh = trimesh.load(obj_path, process=False)
-    if not isinstance(mesh, trimesh.Trimesh):
-        mesh = trimesh.util.concatenate(mesh.dump())
+    mesh = _as_trimesh(trimesh.load(mesh_path, process=False))
+
+    if mesh_path.lower().endswith(".stl"):
+        # STL faces store duplicated vertices; weld before labelling.
+        mesh.merge_vertices()
+        mesh.remove_unreferenced_vertices()
 
     with open(labels_json_path, "r") as f:
         data = json.load(f)
 
     vertex_labels = np.array(data[labels_key], dtype=int)
 
-    if len(vertex_labels) != len(mesh.vertices):
+    if len(vertex_labels) == len(mesh.vertices):
+        return mesh, vertex_labels
+
+    if label_source_mesh_path is None:
         raise ValueError(
             f"Label count ({len(vertex_labels)}) ≠ "
-            f"vertex count ({len(mesh.vertices)}) in {obj_path}"
+            f"vertex count ({len(mesh.vertices)}) in {mesh_path}. "
+            f"Provide label_source_mesh_path (companion .obj) to transfer."
         )
 
+    src_mesh = _as_trimesh(trimesh.load(label_source_mesh_path, process=False))
+    if len(vertex_labels) != len(src_mesh.vertices):
+        raise ValueError(
+            f"Label count ({len(vertex_labels)}) ≠ source mesh vertex count "
+            f"({len(src_mesh.vertices)}) in {label_source_mesh_path}"
+        )
+
+    print(
+        f"[INFO] Transferring labels from {os.path.basename(label_source_mesh_path)} "
+        f"→ {os.path.basename(mesh_path)} "
+        f"({len(src_mesh.vertices):,} → {len(mesh.vertices):,} verts)"
+    )
+    mesh = align_mesh_to_reference(mesh, src_mesh)
+    vertex_labels = transfer_labels_knn(src_mesh, mesh, vertex_labels, k=knn_k)
     return mesh, vertex_labels
 
 

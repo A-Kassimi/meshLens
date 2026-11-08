@@ -29,25 +29,70 @@ from dental_prep.evaluate_labels import evaluate
 
 def discover_samples(raw_dir):
     """
-    Walk the raw data directory and yield (obj_path, json_path) pairs.
-    Supports both flat and nested layouts.
+    Walk the raw data directory and yield (mesh_path, json_path, obj_path)
+    triples.  Prefers .stl meshes; falls back to .obj when no .stl exists.
+    *obj_path* is the companion labelled .obj used for label transfer when
+    the mesh is an .stl (may be None).
     """
+    seen_dirs = set()
+
+    for stl_path in sorted(glob.glob(os.path.join(raw_dir, "**", "*.stl"),
+                                     recursive=True)):
+        sample_dir = os.path.dirname(stl_path)
+        seen_dirs.add(sample_dir)
+
+        json_candidates = sorted(
+            f for f in os.listdir(sample_dir) if f.endswith(".json")
+        )
+        obj_candidates = sorted(
+            f for f in os.listdir(sample_dir)
+            if f.endswith(".obj") and "_m." not in f
+        )
+        if not json_candidates:
+            print(f"  [WARN] No .json next to {stl_path}; skipping")
+            continue
+
+        json_path = os.path.join(sample_dir, json_candidates[0])
+        obj_path = (
+            os.path.join(sample_dir, obj_candidates[0])
+            if obj_candidates else None
+        )
+        yield stl_path, json_path, obj_path
+
+    # Fallback: .obj/.json pairs in folders that have no .stl
     for obj_path in sorted(glob.glob(os.path.join(raw_dir, "**", "*.obj"),
                                      recursive=True)):
+        if "_m." in os.path.basename(obj_path):
+            continue
+        sample_dir = os.path.dirname(obj_path)
+        if sample_dir in seen_dirs:
+            continue
         base = os.path.splitext(obj_path)[0]
         json_path = base + ".json"
         if os.path.isfile(json_path):
-            yield obj_path, json_path
+            yield obj_path, json_path, None
 
 
-def process_one(obj_path, json_path, out_dir, target_faces, knn_k):
+def process_one(mesh_path, json_path, out_dir, target_faces, knn_k,
+                label_source_mesh_path=None):
     """
     Full pipeline for a single scan.  Returns (simplified_mesh,
     simplified_labels, clean_mesh, clean_labels, quality_result).
     """
-    name = os.path.splitext(os.path.basename(obj_path))[0]
+    name = os.path.splitext(os.path.basename(mesh_path))[0]
+    # Prefer labelled basename (e.g. ID_upper) when mesh is plain ID.stl
+    if label_source_mesh_path:
+        name = os.path.splitext(os.path.basename(label_source_mesh_path))[0]
+    elif json_path:
+        jname = os.path.splitext(os.path.basename(json_path))[0]
+        if jname:
+            name = jname
 
-    mesh, labels = load_mesh_and_labels(obj_path, json_path, LABELS_JSON_KEY)
+    mesh, labels = load_mesh_and_labels(
+        mesh_path, json_path, LABELS_JSON_KEY,
+        label_source_mesh_path=label_source_mesh_path,
+        knn_k=knn_k,
+    )
     n_verts_raw = len(mesh.vertices)
     n_faces_raw = len(mesh.faces)
 
@@ -77,21 +122,27 @@ def process_jaw_dir(jaw_dir, out_dir, target_faces, knn_k, part_name, jaw_name):
     """
     samples = list(discover_samples(jaw_dir))
     if not samples:
-        print(f"  [WARN] No .obj/.json pairs found in {jaw_dir}")
+        print(f"  [WARN] No .stl/.obj + .json pairs found in {jaw_dir}")
         return []
 
     print(f"\n  Found {len(samples)} sample(s) in {part_name}/{jaw_name}")
     os.makedirs(out_dir, exist_ok=True)
     results = []
 
-    for i, (obj_p, json_p) in enumerate(samples, 1):
-        sample_name = os.path.splitext(os.path.basename(obj_p))[0]
-        print(f"\n  [{i}/{len(samples)}] {sample_name}")
+    for i, (mesh_p, json_p, obj_p) in enumerate(samples, 1):
+        sample_name = os.path.splitext(os.path.basename(mesh_p))[0]
+        if obj_p:
+            sample_name = os.path.splitext(os.path.basename(obj_p))[0]
+        print(f"\n  [{i}/{len(samples)}] {sample_name}  "
+              f"(mesh={os.path.basename(mesh_p)})")
         t_start = time.time()
 
         try:
             simp_mesh, simp_labels, clean_mesh, clean_labels, quality, n_v_raw, n_f_raw = \
-                process_one(obj_p, json_p, out_dir, target_faces, knn_k)
+                process_one(
+                    mesh_p, json_p, out_dir, target_faces, knn_k,
+                    label_source_mesh_path=obj_p,
+                )
 
             res = evaluate(
                 np.asarray(clean_mesh.vertices), clean_labels,

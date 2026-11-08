@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+# data and outputs are never committed (3DTeethSeg'22 is CC BY-NC-ND)
+data/
+*.obj
+*.stl
+batch_report.csv

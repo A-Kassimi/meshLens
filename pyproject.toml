@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meshlens"
+version = "1.0.0"
+description = "Automated repair, simplification and label transfer for labelled 3D intraoral scans, with a web viewer for labelled meshes"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "Licence.txt" }
+authors = [{ name = "Amine Kassimi", email = "amine.kassimi@usmba.ac.ma" }]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "scikit-learn>=1.2",
+    "trimesh>=4.0",
+    "fast-simplification>=0.1.7",
+    "flask>=3.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Repository = "https://github.com/A-Kassimi/meshLens"
+
+[tool.setuptools]
+packages = ["meshlens", "dental_prep", "dental_prep.scripts"]
+
+[tool.setuptools.package-data]
+meshlens = ["templates/*.html", "static/css/*.css", "static/js/*.js"]
