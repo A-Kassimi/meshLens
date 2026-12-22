@@ -5,7 +5,7 @@ import contextlib, io, os, sys
 import numpy as np
 from scipy.spatial import cKDTree
 
-sys.path.insert(0, "/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens")
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))  # repository root
 from dental_prep.mesh_utils import load_mesh_and_labels, repair_mesh, remove_outliers, transfer_labels_knn
 from dental_prep.config import LABELS_JSON_KEY, TARGET_FACES, EPS_RATIO, DBSCAN_MIN_SAMPLES, KNN_K
 

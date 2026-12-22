@@ -21,7 +21,7 @@ from scipy.spatial import cKDTree
 ROOT = "/home/amine-kassimi/Documents/amine/DOC/ultrasound_models_Newch/dental_arcs_preparation"
 RAW = os.path.join(ROOT, "all_parts_data_from_web")
 EDIT = os.path.join(ROOT, "output_all_parts", "dentalARCS_data", "new_data_to_refine")
-sys.path.insert(0, "/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens")
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))  # repository root
 from dental_prep.mesh_utils import align_mesh_to_reference  # same function as the refined run
 
 

@@ -1,28 +1,28 @@
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 014RZJT4_upper 25.8
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 00OMSZGW_lower 35.2
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 01KC08MV_upper 23.2
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 01KXSC9K_upper 22.5
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 8C8LPIIY_upper 26.5
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 HJ9PT4DQ_upper 20.7
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 NQJYZS60_lower 8.7
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 TUXRQYU8_upper 20.2
-/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens/dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
+dental_prep/mesh_utils.py:439: RuntimeWarning: divide by zero encountered in divide
   weights = np.where(distances > 0, 1.0 / distances, 1e12)
 XH94C2GV_upper 22.8
 mean 22.85 ± 6.95 s over 9 scans

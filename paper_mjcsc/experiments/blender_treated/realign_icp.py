@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import trimesh
 
-sys.path.insert(0, "/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens")
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))  # repository root
 import dental_prep.mesh_utils as mu
 from dental_prep.pipeline import process_scan
 

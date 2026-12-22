@@ -3,7 +3,7 @@ Uses the same four checks as the pipeline (check_mesh_quality of the released co
 import contextlib, io, os, sys
 import pandas as pd
 import trimesh
-sys.path.insert(0, "/home/amine-kassimi/Documents/amine/DOC/papers_writing_sep_13_25/BJD/SoftwareX_version/repository_meshLens")
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))  # repository root
 from dental_prep.mesh_utils import check_mesh_quality
 
 ROOT = "/home/amine-kassimi/Documents/amine/DOC/ultrasound_models_Newch/dental_arcs_preparation"

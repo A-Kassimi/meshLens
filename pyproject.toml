@@ -23,7 +23,7 @@ dependencies = [
 test = ["pytest>=7"]
 
 [project.urls]
-Repository = "https://github.com/A-Kassimi/meshLens/tree/softwarex-release"
+Repository = "https://github.com/A-Kassimi/meshLens"
 
 [tool.setuptools]
 packages = ["meshlens", "dental_prep", "dental_prep.scripts"]
