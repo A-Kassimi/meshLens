@@ -8,7 +8,7 @@ These scripts evaluate the preparation pipeline of this repository (`dental_prep
 - the failure cases;
 - processing time.
 
-Each script writes its output to the `results/` folder next to it. These folders are empty in the repository, and their contents are not tracked.
+The per-scan records of the evaluation (one row per scan) are in [`per_scan_records/`](per_scan_records/README.md). Each script writes its output to the `results/` folder next to it. These folders are empty in the repository, and their contents are not tracked.
 
 ## 1. Requirements
 
