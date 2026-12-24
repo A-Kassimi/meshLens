@@ -1,2 +1,0 @@
-sliver_share: failing detected 35/38, controls flagged 4/76; thresholds [0.63, 0.63, 0.63, 0.7, 0.63, 0.63]
-dev_mean: failing detected 37/38, controls flagged 0/76; thresholds [0.93, 0.84, 0.84, 0.84, 0.84, 0.84]

@@ -1,0 +1,8 @@
+# outputs written when the scripts run
+**/results/*
+!**/results/.gitkeep
+!experiments/raw_reference/results/
+!experiments/raw_reference/results/blender_edited_scans.csv
+experiments/blender_treated/realigned/
+figures_updated/
+__pycache__/
