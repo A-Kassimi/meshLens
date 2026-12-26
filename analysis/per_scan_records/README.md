@@ -15,6 +15,7 @@ These are the results of the evaluation on the 1,800 scans of 3DTeethSeg'22. The
 | `collapse_check.csv` | 114 | Surface deviation and face-area ratio after decimation for the same scans | `failure_analysis/collapse_check.py` |
 | `blender_edit_effect.csv` | 61 | Size of the input meshes before and after manual cleaning | `blender_treated/blender_edit_effect.py` |
 | `realigned_report.csv` | 59 | Pipeline report of the scans whose input mesh was cleaned manually, after rigid registration to the original scan | `blender_treated/realign_icp.py` |
+| `reproducibility_check.csv` | 52 | Second run of 48 random automatic scans (4 per partition and jaw) and 4 failing scans: new and saved measures, and whether the mesh and label files are identical | `reproducibility_check.py` |
 | `time_sequential.csv` | 9 | Sequential processing time of nine of these scans | `blender_treated/time_sequential.py` |
 
 The list of scans whose input mesh was cleaned manually is in `../experiments/raw_reference/results/blender_edited_scans.csv`. It has 59 scans. `blender_edit_effect.csv` has 61 rows because it also covers two scans that were edited but are counted as automatic.

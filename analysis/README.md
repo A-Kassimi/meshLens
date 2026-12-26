@@ -45,6 +45,12 @@ export PAIRED_DATASET_ROOT=/path/to/paired_dataset   # written by build_dataset_
 python -m dental_prep.scripts.batch_prepare_all_parts --raw-dir $DENTAL_DATA_ROOT/all_parts_data_from_web --out-dir $DENTAL_DATA_ROOT/output_all_parts
 ```
 
+**Optional: reproducibility check.** This runs a random sample again and compares the files with the saved ones:
+
+```bash
+python analysis/experiments/reproducibility_check.py /tmp/repro 4
+```
+
 **Step 2. Agreement with the original scans and labels:**
 
 ```bash
@@ -55,7 +61,7 @@ python analysis/experiments/raw_reference/summarise.py analysis/experiments/raw_
 **Step 3. Sensitivity of the label-transfer rule and of K** (300 stratified scans):
 
 ```bash
-python analysis/experiments/k_sweep.py --n 300 --workers 8
+python analysis/experiments/k_sweep.py --n 300 --workers 8 --out k_sweep_300.csv
 python analysis/experiments/analyze_k_sweep.py analysis/experiments/results/k_sweep_300.csv
 ```
 

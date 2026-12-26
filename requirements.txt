@@ -4,7 +4,10 @@ scipy>=1.10
 scikit-learn>=1.2
 trimesh>=4.0
 fast-simplification>=0.1.7   # backend of trimesh quadric decimation
+networkx>=3.0                # needed by trimesh for some connected-component and winding repairs
 # Web viewer (meshlens)
 flask>=3.0
 # Tested with: Python 3.10, numpy 2.2.6, scipy 1.15.3, scikit-learn 1.7.2,
 # trimesh 4.11.5, fast-simplification 0.1.13, flask 3.1.3
+# The outputs were also identical with trimesh 5.2.6, fast-simplification 0.2.0, numpy 2.5.5,
+# scipy 1.18.1 and scikit-learn 1.10.0 (analysis/experiments/reproducibility_check.py).

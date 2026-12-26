@@ -71,7 +71,7 @@ for r in final.sort_values(["part", "jaw", "sample"]).itertuples():
         mean_distance_to_original_mm=round(float(m.dist_mean), 3),
         automatic_run_roundtrip=round(float(a.roundtrip_acc), 2) if ed else round(float(r.roundtrip_acc), 2),
         processing_time_s=round(float(r.time_s), 2) if not ed else "",
-        flag="collapsed output, not corrected (round-trip < 90 %)" if (float(r.roundtrip_acc) < 90) else ""))
+        flag="round-trip agreement < 90 %, not corrected" if (float(r.roundtrip_acc) < 90) else ""))
 
 man = pd.DataFrame(rows)
 man.to_csv(f"{NEW}/manifest.csv", index=False)
